@@ -102,6 +102,16 @@
                     "useDistroLogo": false
                 },
                 {
+                    "defaultSettings": {
+                        "cursorPosition": 0,
+                        "filePath": "",
+                        "fontSize": 14,
+                        "panelHeight": 400,
+                        "panelWidth": 600,
+                        "scratchpadContent": "",
+                        "scrollPositionX": 0,
+                        "scrollPositionY": 0
+                    },
                     "id": "plugin:notes-scratchpad"
                 }
             ],
