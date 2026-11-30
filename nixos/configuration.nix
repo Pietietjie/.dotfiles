@@ -57,6 +57,9 @@
   };
   users.defaultUserShell = pkgs.zsh;
 
+  programs.nano.enable = false;
+  environment.variables.EDITOR = "nvim";
+
   nixpkgs.config.allowUnfree = true;
   environment.systemPackages = with pkgs; [
     # cli

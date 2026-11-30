@@ -1,5 +1,6 @@
 {
   "env": {
+    "EDITOR": "nvim",
     "CAVEMAN_DEFAULT_MODE": "ultra"
   },
   "permissions": {
