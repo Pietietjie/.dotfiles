@@ -74,5 +74,10 @@ in {
         source = config.lib.file.mkOutOfStoreSymlink "${dotfilesPath}/claude/CLAUDE.md";
         force = true;
     };
+
+    home.file.".claude/skills" = {
+        source = config.lib.file.mkOutOfStoreSymlink "${dotfilesPath}/claude/skills";
+        force = true;
+    };
   };
 }

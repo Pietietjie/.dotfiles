@@ -119,7 +119,7 @@ Heavy use of aliases. Key ones:
 - `yazi/` — linked by the shared `nixos/home.nix`
 - `alacritty/` — linked by `windows.conf.yml`
 - `wezterm/`, `vim/`, `Aliases/`, `shortcuts/` — present in the repo but not linked by `home.nix`; check `windows.conf.yml` before assuming a target
-- `claude/` — Claude Code config (`CLAUDE.md`, `settings.json`, `skills/`) linked into `~/.claude/`
+- `claude/` — Claude Code config (`CLAUDE.md`, `settings.json`, `skills/`) linked into `~/.claude/` by `nixos/modules/claude.nix` (for the sandboxed `claude` user). Vendored upstream skills are tracked in `claude/skills/sources.tsv`;
 - `scripts/` — numbered helper scripts (tmux start, remove swapfiles, kill apache, fix corrupt history, tmux sessions)
 - `winget/`, `powershell/`, `powertoys/` — Windows package lists and config
 
