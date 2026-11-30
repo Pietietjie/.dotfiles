@@ -62,6 +62,9 @@ Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Pietietjie/.dotfiles/m
 **AI Skills**
 - [ ] Add skills that look at updates that happened to plugins/software/skills etc. It should look at the fallout & the benefits.
 - [ ] Look into pstack/skills & mattpocock/skills
+- [ ] [blast radius](https://github.com/cursor/plugins/blob/main/pstack/skills/blast-radius/SKILL.md)
+- [ ] [automate me](https://github.com/cursor/plugins/blob/main/pstack/skills/automate-me/SKILL.md)
+- 
 
 ## 🔧 Tools to look at
 
