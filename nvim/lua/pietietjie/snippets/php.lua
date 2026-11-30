@@ -41,7 +41,7 @@ return {
       end
     end),
   }),
-  s("echo_print_r", {
+  s("echo_print_r_continue", {
     d(1, function()
       if is_laravel() then
         return sn(nil, { t_node("dump("), i_node(1, "\"😹\""), i_node(2), t_node(");") })
