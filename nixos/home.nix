@@ -20,12 +20,6 @@ let
         nodejs
         curl
         tree-sitter
-        tmux
-        bat
-        eza
-        zoxide
-        unzip
-        jq
     ]);
 
     zshArtisanSrc = pkgs.fetchFromGitHub {
@@ -40,6 +34,15 @@ in {
     home.stateVersion = stateVersion;
 
     programs.home-manager.enable = true;
+
+    home.packages = with pkgs; [
+        tmux
+        bat
+        eza
+        zoxide
+        unzip
+        jq
+    ];
 
     # Auto-enter per-project nix dev shells (see .envrc -> `use flake`)
     programs.direnv = {

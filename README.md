@@ -59,6 +59,10 @@ Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Pietietjie/.dotfiles/m
 - [ ] Look at some kind of tiling window manager
 - [ ] Look at having apps launch automatically
 
+**AI Skills**
+- [ ] Add skills that look at updates that happened to plugins/software/skills etc. It should look at the fallout & the benefits.
+- [ ] Look into pstack/skills & mattpocock/skills
+
 ## 🔧 Tools to look at
 
 **CLI tools**
