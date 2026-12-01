@@ -19,6 +19,7 @@
       desktop-niri
       input
       regreet
+      blender
       lanzaboote
       documents
       games
