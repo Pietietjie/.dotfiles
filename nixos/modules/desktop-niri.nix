@@ -26,14 +26,13 @@
     # GUIs
     fuzzel
     kitty
+
+    # file browser
+    nemo
+    # media
     mpv
     imv
-    btop
     teamspeak6-client
-    valent
-    obsidian
-    nemo
-    anki
 
     # TOOLS
     xwayland-satellite

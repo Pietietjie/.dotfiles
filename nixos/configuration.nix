@@ -68,6 +68,7 @@
     sbctl # pietietjie?
     python3
     git # home
+    btop
 
     # edit & dep
     neovim

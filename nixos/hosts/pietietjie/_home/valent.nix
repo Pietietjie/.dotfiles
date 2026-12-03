@@ -1,8 +1,12 @@
-{ lib, config, ... }:
+{ lib, config, pkgs, ... }:
 let
     hasPasswordSync = config.systemd.user.services ? rclone-passwords;
 
     inherit (lib.hm.gvariant) mkArray mkDictionaryEntry mkVariant;
+
+    home.packages = with pkgs; [
+        valent
+    ];
 
     pairedDevices = [
         "020de79bee614c9ab3832a18bbf32736"
