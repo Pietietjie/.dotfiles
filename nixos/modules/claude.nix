@@ -2,6 +2,7 @@
 let
   projectDir = "${homeDir}/proj";
   dotfilesPath = "${homeDir}/.dotfiles";
+  notesDir = "${homeDir}/Notes";
 in {
   environment.systemPackages = with pkgs; [
     claude-code
@@ -29,6 +30,9 @@ in {
 
     "z ${dotfilesPath} 2770 ${username} devshare -"
     "A+ ${dotfilesPath} - - - - user:claude:rwX,user:${username}:rwX,default:user:claude:rwX,default:user:${username}:rwX,default:group::---"
+
+    "z ${notesDir} 2770 ${username} devshare -"
+    "A+ ${notesDir} - - - - user:claude:rwX,user:${username}:rwX,default:user:claude:rwX,default:user:${username}:rwX,default:group::---"
   ];
 
   environment.etc."claude-code/managed-settings.json".text = builtins.toJSON {
@@ -53,6 +57,8 @@ in {
     # .zshrc exports dot="$HOME/.dotfiles"; point it at the real repo
     home.file.".dotfiles".source = config.lib.file.mkOutOfStoreSymlink dotfilesPath;
 
+    home.file."Notes".source = config.lib.file.mkOutOfStoreSymlink notesDir;
+
     programs.git = {
       enable = true;
       settings = {
@@ -60,7 +66,7 @@ in {
           name = "Pieter";
           email = "21083972+Pietietjie@users.noreply.github.com";
         };
-        safe.directory = [ "${projectDir}/*" "${dotfilesPath}" ];
+        safe.directory = [ "${projectDir}/*" "${dotfilesPath}" notesDir ];
         init.defaultBranch = "main";
       };
     };
