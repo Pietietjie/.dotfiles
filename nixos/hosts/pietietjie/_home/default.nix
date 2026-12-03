@@ -93,6 +93,11 @@ in {
             package = pkgs.tokyonight-gtk-theme;
         };
 
+        gtk4.theme = {
+            name = "Tokyonight-Dark";
+            package = pkgs.tokyonight-gtk-theme;
+        };
+
         iconTheme = {
             name = "Vimix";
             package = pkgs.vimix-icon-theme;
