@@ -65,16 +65,14 @@
     # cli
     starship
     libnotify
-    sbctl # pietietjie?
     python3
-    git # home
+    git
     btop
 
     # edit & dep
     neovim
     fzf
-    zig # look at maybe just having this for building whatever nvim needs it for
-    gcc # look at maybe just having this for building whatever nvim needs it for
+    gcc
     tree-sitter
     ripgrep
     nodejs
