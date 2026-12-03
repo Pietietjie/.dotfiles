@@ -25,6 +25,7 @@
       games
       keymapp
       claude
+      keepassxc
     ]);
 
     homeManagerModules = [

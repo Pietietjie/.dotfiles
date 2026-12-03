@@ -1,5 +1,7 @@
-{ lib, ... }:
+{ lib, config, ... }:
 let
+    hasPasswordSync = config.systemd.user.services ? rclone-passwords;
+
     inherit (lib.hm.gvariant) mkArray mkDictionaryEntry mkVariant;
 
     pairedDevices = [
@@ -35,6 +37,7 @@ let
             name = "Screenshot";
             command = "niri msg action screenshot-screen";
         };
+    } // lib.optionalAttrs hasPasswordSync {
         "6edbeb09-bbd4-4d00-9a5b-943159c6c69b" = {
             name = "Sync Passwords";
             command = "systemctl --user start rclone-passwords";
