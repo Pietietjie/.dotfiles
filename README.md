@@ -1,6 +1,6 @@
 # .dotfiles
 
-> *My personal dotfile config* 🔫(◔◡◔)🤏
+> *My personal dotfile config* 🔫(≧◡≦)🤏
 
 ---
 
@@ -38,6 +38,7 @@ Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Pietietjie/.dotfiles/m
 - [ ] Add a [debugger](https://github.com/mfussenegger/nvim-dap)
 - [ ] Copy code with highlighting (like VS Code does for Word)
 - [ ] Make that telescope buffers do not filter out buffers of pages that would be filtered by the normal file filters
+- [ ] Telescope to replace undo tree
 
 **NixOS**
 - [x] make that nix shell is more like the normal shell (theme etc)
