@@ -137,6 +137,8 @@ if command -v direnv &> /dev/null; then
     eval "$(direnv hook zsh)"
 fi
 
+[ -f ~/.zshrc.local ] && source ~/.zshrc.local
+
 # Auto-create and attach to tmux session
 if command -v tmux &> /dev/null && [ -z "$TMUX" ]; then
     # On weasel host: create dotfiles session if no sessions exist
