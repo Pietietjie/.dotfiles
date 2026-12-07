@@ -1891,6 +1891,13 @@ telescope_menu_bind_n_and_v_mode(
   { desc = 'Search [g]it [c]ommits' }, true
 )
 telescope_menu_bind_n_and_v_mode(
+  '[_Git]f',
+  function(defaultText)
+    require('telescope.builtin').git_bcommits({ default_text = defaultText, initial_mode = "normal" })
+  end,
+  { desc = 'Search [g]it commits for current [f]ile' }, true
+)
+telescope_menu_bind_n_and_v_mode(
   '[_Git]t',
   function(defaultText)
     require('telescope.builtin').git_stash({ default_text = defaultText, initial_mode = "normal" })
