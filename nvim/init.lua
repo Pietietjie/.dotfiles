@@ -1883,17 +1883,65 @@ telescope_menu_bind_n_and_v_mode(
   end,
   { desc = 'Search current [g]it [s]tatus' }, true
 )
+local function git_log_opts(opts, args)
+  local entry_display = require('telescope.pickers.entry_display')
+  local make_entry = require('telescope.make_entry')
+  local displayer = entry_display.create({
+    separator = ' ',
+    items = {
+      { width = 8 },
+      { width = 10 },
+      { width = 7 },
+      { remaining = true },
+    },
+  })
+  opts.git_command =
+      vim.list_extend({ 'git', 'log', '--pretty=format:%h%x09%ad%x09%an%x09%s', '--date=short' }, args)
+  opts.entry_maker = function(line)
+    if line == '' then
+      return nil
+    end
+    local sha, date, author, msg = line:match('([^\t]*)\t([^\t]*)\t([^\t]*)\t?(.*)')
+    if not sha then
+      return nil
+    end
+    if msg == '' then
+      msg = '<empty commit message>'
+    end
+    return make_entry.set_default_entry_mt({
+      value = sha,
+      ordinal = table.concat({ sha, date, author, msg }, ' '),
+      msg = msg,
+      display = function(entry)
+        return displayer({
+          { entry.value, 'TelescopeResultsIdentifier' },
+          { date,        'TelescopeResultsNumber' },
+          { author,      'TelescopeResultsVariable' },
+          msg,
+        })
+      end,
+      current_file = opts.current_file,
+    }, opts)
+  end
+  return opts
+end
 telescope_menu_bind_n_and_v_mode(
   '[_Git]c',
   function(defaultText)
-    require('telescope.builtin').git_commits({ default_text = defaultText, initial_mode = "normal" })
+    require('telescope.builtin').git_commits(git_log_opts(
+      { default_text = defaultText, initial_mode = "normal" },
+      { '--', '.' }
+    ))
   end,
   { desc = 'Search [g]it [c]ommits' }, true
 )
 telescope_menu_bind_n_and_v_mode(
   '[_Git]f',
   function(defaultText)
-    require('telescope.builtin').git_bcommits({ default_text = defaultText, initial_mode = "normal" })
+    require('telescope.builtin').git_bcommits(git_log_opts(
+      { default_text = defaultText, initial_mode = "normal" },
+      { '--follow' }
+    ))
   end,
   { desc = 'Search [g]it commits for current [f]ile' }, true
 )
