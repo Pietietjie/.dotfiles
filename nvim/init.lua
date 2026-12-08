@@ -124,57 +124,6 @@ require('lazy').setup({
   },
   -- NOTE: First, some plugins that don't require any configuration
 
-  {
-    'mbbill/undotree',
-    event = "VeryLazy",
-    config = function()
-      vim.g.undotree_WindowLayout = 2
-      vim.g.undotree_SplitWidth = 35
-      vim.g.undotree_SetFocusWhenToggle = 1
-      vim.g.undotree_ShortIndicators = 1
-      vim.g.undotree_TreeNodeShape = "󱤆"
-      vim.g.undotree_TreeVertShape = "│"
-      vim.g.undotree_TreeSplitShape = "╱"
-      vim.g.undotree_TreeReturnShape = "╲"
-      vim.g.undotree_DiffCommand = "diff"
-      vim.g.undotree_RelativeTimestamp = 1
-      vim.g.undotree_HighlightChangedText = 1
-      vim.g.undotree_HighlightChangedWithSign = 1
-      vim.g.undotree_HighlightSyntaxAdd = "DiffAdd"
-      vim.g.undotree_HighlightSyntaxChange = "DiffChange"
-      vim.g.undotree_HighlightSyntaxDel = "DiffDelete"
-      vim.g.undotree_HelpLine = 0
-      vim.g.undotree_CursorLine = 1
-      vim.g.undotree_DiffAutoOpen = 1
-      vim.g.Undotree_CustomMap = function()
-        vim.api.nvim_buf_set_keymap(0, 'n', 'j', 'j<Plug>UndotreeEnter', { noremap = false, silent = true })
-        vim.api.nvim_buf_set_keymap(0, 'n', 'k', 'k<Plug>UndotreeEnter', { noremap = false, silent = true })
-        vim.api.nvim_buf_set_keymap(0, 'n', '<Down>', '<Down><Plug>UndotreeEnter', { noremap = false, silent = true })
-        vim.api.nvim_buf_set_keymap(0, 'n', '<Up>', '<Up><Plug>UndotreeEnter', { noremap = false, silent = true })
-        vim.api.nvim_buf_set_keymap(0, 'n', '<LeftMouse>', '<LeftMouse><Plug>UndotreeEnter',
-          { noremap = false, silent = true })
-      end
-      vim.api.nvim_create_autocmd("FileType", {
-        pattern = "undotree",
-        callback = function()
-          vim.wo.number = false
-          vim.wo.relativenumber = false
-          vim.wo.signcolumn = "no"
-          vim.wo.foldcolumn = "0"
-          vim.wo.statuscolumn = ""
-        end,
-      })
-      vim.api.nvim_create_autocmd("FileType", {
-        pattern = "diff",
-        callback = function()
-          vim.wo.wrap = false
-          vim.wo.number = false
-          vim.wo.relativenumber = false
-        end,
-      })
-    end,
-  },
-
   -- Git related plugins
   { 'tpope/vim-fugitive', event = "VeryLazy" },
 
@@ -614,6 +563,7 @@ require('lazy').setup({
         "nvim-telescope/telescope-live-grep-args.nvim",
         version = "^1.0.0",
       },
+      'debugloop/telescope-undo.nvim',
     }
   },
 
@@ -1399,7 +1349,6 @@ vim.keymap.set("n", "<leader>fml", "<cmd>CellularAutomaton make_it_rain<CR>")
 -- keybinding/keymaps that use the leader key
 vim.keymap.set("n", "<leader>=", vim.lsp.buf.format, { desc = "Formats the entire buffer using the LSP's formatter" })
 vim.keymap.set("n", "<leader>_", "1z=", { desc = "Set the spelling error to the first correct option" })
-vim.keymap.set("n", "<leader>ut", vim.cmd.UndotreeToggle, { desc = "Toggles the [u]ndo [t]ree side bar" })
 
 -- Yank keymaps
 vim.keymap.set({ 'n' }, '[_Yank]', '"+y', { desc = '[y]anks into system clipboard' })
@@ -1748,7 +1697,26 @@ require('telescope').setup {
       -- theme = "dropdown", -- use dropdown theme
       -- theme = { }, -- use own theme spec
       -- layout_config = { mirror=true }, -- mirror preview pane
-    }
+    },
+    undo = {
+      side_by_side = true,
+      layout_strategy = "vertical",
+      layout_config = {
+        preview_height = 0.5,
+      },
+      mappings = {
+        i = {
+          ["<CR>"] = require("telescope-undo.actions").restore,
+          ["<C-r>"] = require("telescope-undo.actions").yank_deletions,
+          ["<C-y>"] = require("telescope-undo.actions").yank_additions,
+        },
+        n = {
+          ["<CR>"] = require("telescope-undo.actions").restore,
+          ["r"] = require("telescope-undo.actions").yank_deletions,
+          ["y"] = require("telescope-undo.actions").yank_additions,
+        },
+      },
+    },
   }
 }
 vim.api.nvim_create_autocmd("User", {
@@ -1765,6 +1733,8 @@ pcall(require('telescope').load_extension, 'fzf')
 pcall(require('telescope').load_extension, 'smart_history')
 -- Enable telescope live grep args, if installed
 pcall(require('telescope').load_extension, 'live_grep_args')
+-- Enable telescope undo, if installed
+pcall(require('telescope').load_extension, 'undo')
 
 -- Make :q close telescope without save prompts.
 local centered_bufs = {}
@@ -1983,6 +1953,16 @@ telescope_menu_bind_n_and_v_mode(
     })
   end,
   { desc = '[s]earch [h]elp' }
+)
+telescope_menu_bind_n_and_v_mode(
+  '<leader>ut',
+  function(defaultText)
+    require('telescope').extensions.undo.undo({
+      default_text = defaultText,
+      initial_mode = "normal"
+    })
+  end,
+  { desc = 'Opens the [u]ndo [t]ree picker' }, true
 )
 -- configure tailwind class sorter
 require('tailwind-sorter').setup({
