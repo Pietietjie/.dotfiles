@@ -30,7 +30,6 @@ Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Pietietjie/.dotfiles/m
 - [ ] Move `scrp` to its own [CLI tool](https://github.com/charmbracelet/bubbletea) project that also manages the install & uninstall of the environment like a mini-me
 
 **Neovim**
-- [x] Open links in the browser
 - [ ] fix random new lines when pasting
 - [ ] fix tailwind sort
 - [ ] fix blade formatting & other LSP stuff
@@ -41,13 +40,8 @@ Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Pietietjie/.dotfiles/m
 - [ ] Telescope to replace undo tree
 
 **NixOS**
-- [x] make that nix shell is more like the normal shell (theme etc)
-- [x] Make that the fans spin increases when the temp increases
-- [x] Weasel
-- [x] look at fcitx's clipboard history
 - [ ] Customize regreet or whatever it is called
 - [ ] add fingerprint support (drivers does not support my device)
-- [x] make that niri workspaces are automatically there
 - [ ] change the screen saver
 - [ ] make that the fuzzy finder for launching apps is either a shortcut on the bar or a 
 - [ ] make that some tools are only installed for the main user 
