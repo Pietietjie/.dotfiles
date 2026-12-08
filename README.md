@@ -37,7 +37,6 @@ Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Pietietjie/.dotfiles/m
 - [ ] Add a [debugger](https://github.com/mfussenegger/nvim-dap)
 - [ ] Copy code with highlighting (like VS Code does for Word)
 - [ ] Make that telescope buffers do not filter out buffers of pages that would be filtered by the normal file filters
-- [ ] Telescope to replace undo tree
 
 **NixOS**
 - [ ] Customize regreet or whatever it is called
