@@ -1,10 +1,9 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
 ## Two deployment paths
 
-This repo serves NixOS hosts (the primary target) and Windows. They use different symlink mechanisms for the same config directories — check which host you are on before assuming.
+This repo serves NixOS hosts and Windows.
+They use different symlink mechanisms for the same config directories — check which host you are on before assuming.
 
 ### NixOS (primary)
 
@@ -28,11 +27,6 @@ Apply only the symlinks:
 ```
 
 Fresh bootstrap on a new machine (clones repo + runs `install.ps1`): `bootstrap.ps1`. Teardown: `uninstall.ps1`.
-
-Manage dotfiles from any directory using the git alias:
-```bash
-git dotfiles <git-command>   # e.g. git dotfiles status
-```
 
 ## Architecture
 
@@ -102,16 +96,6 @@ Plugins: artisan, npm, composer, git, zsh-autosuggestions, zsh-syntax-highlighti
 `shell/.path` is a template for a per-machine `~/.path` (sourced by `.zshrc`/`.bashrc` when present). Nothing copies it automatically — copy it by hand on a new machine.
 
 The `zsh/scrp` script lands at `~/.local/bin/scrp` on NixOS.
-
-### Git config (`git/.gitconfig`)
-
-Heavy use of aliases. Key ones:
-- `git a` — stage all (or specific files)
-- `git s` — short status
-- `git c` — commit --verbose
-- `git pl` — fetch + pull
-- `git fz` — checkout branch via fzf
-- `git dotfiles <cmd>` — run git commands on the dotfiles repo from any directory
 
 ### Other config directories
 
