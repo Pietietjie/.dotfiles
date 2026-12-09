@@ -4,10 +4,6 @@ let
 
     inherit (lib.hm.gvariant) mkArray mkDictionaryEntry mkVariant;
 
-    home.packages = with pkgs; [
-        valent
-    ];
-
     pairedDevices = [
         "020de79bee614c9ab3832a18bbf32736"
     ];
@@ -65,5 +61,9 @@ let
             commands = commandList;
         };
 in {
+    home.packages = with pkgs; [
+        valent
+    ];
+
     dconf.settings = lib.listToAttrs (map runcommandSettings pairedDevices);
 }
