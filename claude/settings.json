@@ -1,7 +1,6 @@
 {
   "env": {
     "EDITOR": "nvim",
-    "CAVEMAN_DEFAULT_MODE": "ultra"
   },
   "permissions": {
     "allow": [],
@@ -20,21 +19,6 @@
         ]
       }
     ]
-  },
-  "statusLine": {
-    "type": "command",
-    "command": "f=$(ls -d \"$HOME\"/.claude/plugins/cache/caveman/caveman/*/src/hooks/caveman-statusline.sh 2>/dev/null | sort -V | tail -1); [ -n \"$f\" ] && exec bash \"$f\""
-  },
-  "enabledPlugins": {
-    "caveman@caveman": true
-  },
-  "extraKnownMarketplaces": {
-    "caveman": {
-      "source": {
-        "source": "github",
-        "repo": "JuliusBrussee/caveman"
-      }
-    }
   },
   "sandbox": {
     "enabled": true,
