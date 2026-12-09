@@ -442,7 +442,20 @@ require('lazy').setup({
         component_separators = '|',
       },
       sections = {
-        lualine_a = { 'mode' },
+        lualine_a = {
+          {
+            function()
+              return require('hydra.statusline').get_name() or ''
+            end,
+            cond = function()
+              local ok, hydra_statusline = pcall(require, 'hydra.statusline')
+              return ok and hydra_statusline.is_active()
+            end,
+            color = { fg = '#1A1B26', bg = '#F7768E', gui = 'bold' },
+            separator = { right = '' },
+          },
+          'mode',
+        },
         lualine_b = {
           {
             function()
@@ -457,6 +470,25 @@ require('lazy').setup({
               return vim.fn.reg_recording() ~= ''
             end,
             color = { fg = '#E0AF68', bg = '#2D445D' },
+          },
+          {
+            function()
+              local dap = require('dap')
+              local session = dap.session()
+              if not session then
+                return ''
+              end
+              local label = (session.stopped_thread_id and '' or '')
+                  .. ' ' .. (session.config.name or '[No Name]')
+              if vim.tbl_count(dap.sessions()) > 1 then
+                label = label .. ' '
+              end
+              return label
+            end,
+            cond = function()
+              return package.loaded['dap'] ~= nil and require('dap').session() ~= nil
+            end,
+            color = { bg = '#E0AF68', fg = '#1b1d2b'  },
           },
           'branch',
           'diff',
@@ -1023,6 +1055,260 @@ require('lazy').setup({
       end)
     end,
   },
+  {
+    'mfussenegger/nvim-dap',
+    event = "VeryLazy",
+    dependencies = {
+      'rcarriga/nvim-dap-ui',
+      'nvim-neotest/nvim-nio',
+      'theHamsta/nvim-dap-virtual-text',
+      'jay-babu/mason-nvim-dap.nvim',
+      'nvimtools/hydra.nvim',
+    },
+    config = function()
+      local dap = require('dap')
+      local dapui = require('dapui')
+
+      require('mason-nvim-dap').setup({
+        ensure_installed = { 'php' },
+        automatic_installation = true,
+        handlers = {},
+      })
+
+      local php_debug_adapter = vim.fn.stdpath('data') .. '/mason/bin/php-debug-adapter'
+      if vim.fn.has('win32') == 1 then
+        php_debug_adapter = php_debug_adapter .. '.cmd'
+      end
+
+      dap.adapters.php = {
+        type = 'executable',
+        command = php_debug_adapter,
+      }
+
+      local xdebug_port = 9003
+
+      dap.configurations.php = {
+        {
+          name = 'Xdebug ',
+          type = 'php',
+          request = 'launch',
+          port = xdebug_port,
+          log = false,
+        },
+        {
+          name = 'Xdebug ',
+          type = 'php',
+          request = 'launch',
+          port = xdebug_port,
+          pathMappings = {
+            ['/var/www/html'] = '${workspaceFolder}',
+          },
+        },
+        {
+          name = 'Xdebug 󰖷',
+          type = 'php',
+          request = 'launch',
+          port = xdebug_port,
+          pathMappings = function()
+            local remote = vim.fn.input('Path on the server: ', '/var/www/html', 'file')
+            return { [remote] = '${workspaceFolder}' }
+          end,
+        },
+      }
+
+      dapui.setup({
+        icons = { expanded = '', collapsed = '', current_frame = '' },
+        layouts = {
+          {
+            position = 'left',
+            size = 40,
+            elements = {
+              { id = 'scopes', size = 0.4 },
+              { id = 'breakpoints', size = 0.2 },
+              { id = 'stacks', size = 0.25 },
+              { id = 'watches', size = 0.15 },
+            },
+          },
+          {
+            position = 'top',
+            size = 5,
+            elements = {
+              { id = 'repl', size = 0.5 },
+              { id = 'console', size = 0.5 },
+            },
+          },
+        },
+      })
+
+      require('nvim-dap-virtual-text').setup({})
+
+      local Hydra = require('hydra')
+
+      local debug_hydra
+      local resume_timer = nil
+
+      local function cancel_scheduled_exit()
+        if resume_timer then
+          resume_timer:stop()
+          resume_timer = nil
+        end
+      end
+
+      local function exit_debug_hydra()
+        cancel_scheduled_exit()
+        debug_hydra.layer:exit()
+      end
+
+      local function schedule_exit_on_resume()
+        cancel_scheduled_exit()
+        resume_timer = vim.defer_fn(exit_debug_hydra, 300)
+      end
+
+      local function resumes(action)
+        return function()
+          action()
+          schedule_exit_on_resume()
+        end
+      end
+
+      local function endDebugSession()
+        dapui.close()
+        dap.terminate()
+      end
+
+      local debug_heads = {}
+      local debug_hints = {}
+
+      local function dhydramap(keys, func, desc, resume, exit)
+        local key_list = type(keys) == 'table' and keys or { keys }
+        local action = resume and resumes(func) or func
+
+        for _, key in ipairs(key_list) do
+          table.insert(debug_heads, { key, action, { exit = exit, desc = desc } })
+          table.insert(debug_hints, { key, desc })
+        end
+      end
+      local function dmap(keys, func, desc, opts)
+        opts = opts or {}
+        local mode = opts.mode or 'n'
+        local key_list = type(keys) == 'table' and keys or { keys }
+
+        for _, key in ipairs(key_list) do
+          if type(key) == 'string' then
+            vim.keymap.set(mode, '[_Debug]' .. key, func, { desc = desc })
+          else
+            l.warn('Invalid key for the dmap setup - ' .. desc)
+          end
+        end
+
+        dhydramap(opts.hydraKeys or keys, func, opts.hydraHint or desc, opts.resumes, opts.exit)
+      end
+
+      local function debug_hint()
+        local columns = 5
+        local width = 0
+
+        for _, hint in ipairs(debug_hints) do
+          width = math.max(width, #hint[2])
+        end
+
+        local lines = {}
+
+        for row_start = 1, #debug_hints, columns do
+          local cells = {}
+
+          for index = row_start, math.min(row_start + columns - 1, #debug_hints) do
+            local hint = debug_hints[index]
+            table.insert(cells, string.format('_%s_ %-' .. width .. 's', hint[1], hint[2]))
+          end
+
+          table.insert(lines, '  ' .. table.concat(cells, '  '))
+        end
+
+        return table.concat(lines, '\n') .. '\n'
+      end
+
+      dmap('c', dap.continue, '[c]ontinue or start a debug session', { hydraHint = 'continue', resumes = true })
+      dmap('l', dap.run_last, 'run the [l]ast debug session again')
+      dmap('b', dap.toggle_breakpoint, 'toggle a [b]reakpoint', { hydraHint = 'breakpoint' })
+      dmap('B', function()
+        dap.set_breakpoint(vim.fn.input('Breakpoint condition: '))
+      end, 'set a conditional [B]reakpoint', { hydraHint = 'conditional' })
+      dmap('L', function()
+        dap.set_breakpoint(nil, nil, vim.fn.input('Log point message: '))
+      end, 'set a [L]og point', { hydraHint = 'log point' })
+      dmap('C', dap.clear_breakpoints, '[C]lear every breakpoint', { hydraHint = 'clear points' })
+      dmap('i', dap.step_into, 'step [i]nto', { hydraHint = 'step into', resumes = true })
+      dmap('n', dap.step_over, 'step over to the [n]ext line', { hydraHint = 'step over', resumes = true })
+      dmap('o', dap.step_out, 'step [o]ut', { hydraHint = 'step out', resumes = true })
+      dmap('r', dap.run_to_cursor, 'run to the cu[r]sor', { hydraHint = 'run to cursor', resumes = true })
+      dmap('k', dap.up, 'go up the stack frames', { hydraKeys = 'K', hydraHint = 'frame up' })
+      dmap('j', dap.down, 'go down the stack frames', { hydraKeys = 'J', hydraHint = 'frame down' })
+      dmap('e', function()
+        require('dapui').eval(nil, { enter = true })
+      end, '[e]valuate the expression under the cursor', { mode = { 'n', 'v' }, hydraHint = 'evaluate' })
+      dmap({ 't', 'x', 'q' }, endDebugSession, '[t]erminate the debug session', { hydraHint = 'terminate', exit = true })
+
+      table.insert(debug_heads, { '<Esc>', nil, { exit = true, desc = 'exit' } })
+
+      debug_hydra = Hydra({
+        name = 'DEBUG',
+        mode = 'n',
+        body = '[_Debug]m',
+        config = {
+          color = 'pink',
+          invoke_on_body = true,
+          hint = {
+            type = 'window',
+            position = { 'bottom', 'left' },
+            float_opts = { width = vim.o.columns },
+          },
+        },
+        hint = debug_hint(),
+        heads = debug_heads,
+      })
+
+      dap.listeners.after.event_stopped.debug_hydra = function()
+        cancel_scheduled_exit()
+        debug_hydra:activate()
+      end
+      dap.listeners.after.event_continued.debug_hydra = schedule_exit_on_resume
+      dap.listeners.on_session.debug_hydra = function(_, new_session)
+        if not new_session then
+          exit_debug_hydra()
+        end
+      end
+
+      vim.api.nvim_create_autocmd('VimResized', {
+        callback = function()
+          local hint = debug_hydra.hint
+          if hint and hint.config and hint.config.float_opts then
+            hint.config.float_opts.width = vim.o.columns
+            hint.win_config = nil
+          end
+        end,
+      })
+
+      vim.api.nvim_create_autocmd('User', {
+        pattern = 'DapProgressUpdate',
+        callback = function()
+          pcall(function() require('lualine').refresh() end)
+        end,
+      })
+
+      dap.listeners.before.attach.dapui_config = function() dapui.open() end
+      dap.listeners.before.launch.dapui_config = function() dapui.open() end
+      dap.listeners.before.event_terminated.dapui_config = function() dapui.close() end
+      dap.listeners.before.event_exited.dapui_config = function() dapui.close() end
+
+      vim.fn.sign_define('DapBreakpoint', { text = '●', texthl = 'DiagnosticError' })
+      vim.fn.sign_define('DapBreakpointCondition', { text = '◆', texthl = 'DiagnosticWarn' })
+      vim.fn.sign_define('DapBreakpointRejected', { text = '○', texthl = 'DiagnosticHint' })
+      vim.fn.sign_define('DapLogPoint', { text = '◆', texthl = 'DiagnosticInfo' })
+      vim.fn.sign_define('DapStopped', { text = '▶', texthl = 'DiagnosticOk', linehl = 'Visual' })
+
+    end,
+  },
 }, {})
 
 -- ----------------------------------------------------
@@ -1145,6 +1431,7 @@ vim.keymap.set({ 'n', 'v' }, '<leader>g', '[_Git]', { remap = true })
 vim.keymap.set('n', '<leader>h', '[_Hunk]', { remap = true })
 vim.keymap.set({ 'n', 'v' }, '<leader>r', '[_Refactor]', { remap = true })
 vim.keymap.set({ 'n', 'v' }, '<leader>y', '[_Yank]', { remap = true })
+vim.keymap.set({ 'n', 'v' }, '<leader>b', '[_Debug]', { remap = true })
 
 -- treesitter repeat that overrides the ;,fFtT
 local treesitter_repeat = require('nvim-treesitter-textobjects.repeatable_move')
