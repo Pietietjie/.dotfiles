@@ -64,6 +64,7 @@
   environment.systemPackages = with pkgs; [
     # cli
     starship
+    any-nix-shell
     libnotify
     python3
     git

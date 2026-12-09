@@ -34,6 +34,10 @@ if command -v starship &> /dev/null; then
     eval "$(starship init zsh)"
 fi
 
+if command -v any-nix-shell &> /dev/null; then
+    any-nix-shell zsh --info-right | source /dev/stdin
+fi
+
 export FZF_DEFAULT_OPTS='
 --border=rounded
 --padding=0,1
