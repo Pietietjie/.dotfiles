@@ -50,32 +50,17 @@
     file-names-untracked = "ls-files --others --exclude-standard"
     file-names-status = "!{ git diff --name-only; git ls-files --others --exclude-standard; }"
     # fuzzy finder commands require that fzf is installed
-    fzf-b = "!echo $(git branch -a | fzf) | sed \"s/^remotes\\/[a-zA-Z]\\+\\///\" | sed \"s/ -> .*//\""
-    fzf-status-cached = "!echo $(git diff --name-only --cached | fzf -m)"
-    fzf-status = "!echo $(git file-names-status | fzf -m)"
-    fzf = "!b=$(git fzf-b); if [ -z \"$b\" ]; then echo 'select a branch'; else git checkout \"$b\"; fi"
-    fzf-rb = "!b=$(git fzf-b); if [ -z \"$b\" ]; then echo 'select a branch'; else git rebase -i \"$b\"; fi"
-    fzf-m = "!b=$(git fzf-b); if [ -z \"$b\" ]; then echo 'select a branch'; else git merge \"$b\"; fi"
-    fzf-a = "!f=$(git fzf-status); if [ -z \"$f\" ]; then echo 'select a file'; else git add $f; fi"
-    fzf-srr = "!f=$(git fzf-status-cached); if [ -z \"$f\" ]; then echo 'select a file'; else git srr $f; fi"
-    fzf-rr = "!f=$(git fzf-status); if [ -z \"$f\" ]; then echo 'select a file'; else git rr $f; fi"
-    fzf-rm = "!f=$(git fzf-status); if [ -z \"$f\" ]; then echo 'select a file'; else rm -f $f; fi"
-    fzf-sch = "!b=$(git fzf-b); if [ -z \"$b\" ]; then echo 'select a branch'; else git sch \"$b\"; fi"
-    fz = fzf
-    fz-rb = fzf-rb
-    fz-m = fzf-m
-    fz-a =  fzf-a
-    fz-srr = fzf-srr
-    fz-rr = fzf-rr
-    fz-rm = fzf-rm
-    fz-sch = fzf-sch
-    f-rb = fzf-rb
-    f-m = fzf-m
-    f-a =  fzf-a
-    f-srr = fzf-srr
-    f-rr = fzf-rr
-    f-rm = fzf-rm
-    f-sch = fzf-sch
+    fb = "!echo $(git branch -a | fzf) | sed \"s/^remotes\\/[a-zA-Z]\\+\\///\" | sed \"s/ -> .*//\""
+    fstatus-cached = "!echo $(git diff --name-only --cached | fzf -m)"
+    fstatus = "!echo $(git file-names-status | fzf -m)"
+    fz= "!b=$(git fb); if [ -z \"$b\" ]; then echo 'select a branch'; else git checkout \"$b\"; fi"
+    frb = "!b=$(git fb); if [ -z \"$b\" ]; then echo 'select a branch'; else git rebase -i \"$b\"; fi"
+    fm = "!b=$(git fb); if [ -z \"$b\" ]; then echo 'select a branch'; else git merge \"$b\"; fi"
+    fa = "!f=$(git fstatus); if [ -z \"$f\" ]; then echo 'select a file'; else git add $f; fi"
+    fsrr = "!f=$(git fstatus-cached); if [ -z \"$f\" ]; then echo 'select a file'; else git srr $f; fi"
+    frr = "!f=$(git fstatus); if [ -z \"$f\" ]; then echo 'select a file'; else git rr $f; fi"
+    frm = "!f=$(git fstatus); if [ -z \"$f\" ]; then echo 'select a file'; else rm -f $f; fi"
+    fsch = "!b=$(git fb); if [ -z \"$b\" ]; then echo 'select a branch'; else git sch \"$b\"; fi"
 [core]
     editor = nvim
 [diff]
