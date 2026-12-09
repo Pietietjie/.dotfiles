@@ -1100,9 +1100,15 @@ require('lazy').setup({
           type = 'php',
           request = 'launch',
           port = xdebug_port,
-          pathMappings = {
-            ['/var/www/html'] = '${workspaceFolder}',
-          },
+          pathMappings = function()
+            local cwd = vim.fn.getcwd()
+            if vim.fn.isdirectory(cwd .. '/src') == 1 then
+              l.error({ ['/srv'] = cwd .. '/src' } )
+              return { ['/srv'] = cwd .. '/src' }
+            end
+            l.error({ ['/srv'] = cwd } )
+            return { ['/srv'] = cwd }
+          end,
         },
         {
           name = 'Xdebug 󰖷',
