@@ -2192,8 +2192,10 @@ local servers = {
 }
 
 mason_lspconfig.setup {
-  ensure_installed = vim.tbl_keys(servers),
+  ensure_installed = vim.tbl_filter(function(server) return server ~= 'lua_ls' end, vim.tbl_keys(servers)),
 }
+
+vim.lsp.enable('lua_ls')
 
 local function url_under_cursor()
   local col = vim.fn.col('.')

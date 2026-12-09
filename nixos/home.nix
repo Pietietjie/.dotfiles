@@ -42,6 +42,7 @@ in {
         zoxide
         unzip
         jq
+        lua-language-server
     ];
 
     # Auto-enter per-project nix dev shells (see .envrc -> `use flake`)
