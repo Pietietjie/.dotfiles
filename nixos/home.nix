@@ -40,7 +40,6 @@ in {
         bat
         eza
         zoxide
-        unzip
         jq
         lua-language-server
     ];
