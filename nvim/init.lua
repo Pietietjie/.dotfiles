@@ -2176,7 +2176,7 @@ local function git_log_opts(opts, args)
     },
   })
   opts.git_command =
-      vim.list_extend({ 'git', 'log', '--pretty=format:%h%x09%ad%x09%an%x09%s', '--date=short' }, args)
+      vim.list_extend({ 'git', 'log', '--pretty=tformat:%h%x09%ad%x09%an%x09%s', '--date=short' }, args)
   opts.entry_maker = function(line)
     if line == '' then
       return nil
@@ -2219,7 +2219,7 @@ telescope_menu_bind_n_and_v_mode(
   '[_Git]f',
   function(defaultText)
     require('telescope.builtin').git_bcommits(git_log_opts(
-      { default_text = defaultText, initial_mode = "normal" },
+      { default_text = defaultText, initial_mode = "normal", use_file_path = true },
       { '--follow' }
     ))
   end,
