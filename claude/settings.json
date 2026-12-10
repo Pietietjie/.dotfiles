@@ -1,6 +1,6 @@
 {
   "env": {
-    "EDITOR": "nvim",
+    "EDITOR": "nvim"
   },
   "permissions": {
     "allow": [],
@@ -11,6 +11,7 @@
     "defaultMode": "auto"
   },
   "model": "opus[1m]",
+  "tui": "default",
   "hooks": {
     "Notification": [
       {
@@ -19,6 +20,28 @@
           {
             "type": "command",
             "command": "command -v notify-send >/dev/null 2>&1 && [ -n \"$DBUS_SESSION_BUS_ADDRESS\" ] && notify-send 'Claude: Waiting for your input' 2>/dev/null; exit 0"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{ find . -name .git -prune -o -type d -name .cc-writes -empty -print0 | xargs -0 -r rmdir; find . -name .git -prune -o -type d -name .claude -empty -print0 | xargs -0 -r rmdir; } 2>/dev/null; exit 0"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{ find . -name .git -prune -o -type d -name .cc-writes -empty -print0 | xargs -0 -r rmdir; find . -name .git -prune -o -type d -name .claude -empty -print0 | xargs -0 -r rmdir; } 2>/dev/null; exit 0"
           }
         ]
       }
