@@ -1893,6 +1893,23 @@ local select_one_or_multi = function(prompt_bufnr)
 end
 local telescopeActionsLiveGrepArgs = require("telescope-live-grep-args.actions")
 
+-- TODO remove in the future because this is a bug that should be fixed by a later release
+local telescopeAsyncJob = require('telescope.async_job')
+local telescopeBasePipe = telescopeAsyncJob.LinesPipe.super
+local telescopeBasePipeNew = telescopeBasePipe.new
+telescopeBasePipe.new = function(self, ...)
+  telescopeBasePipeNew(self, ...)
+  local send_eof = self.eof_tx
+  local eof_sent = false
+  self.eof_tx = function(...)
+    if eof_sent then
+      return
+    end
+    eof_sent = true
+    send_eof(...)
+  end
+end
+
 require('telescope').setup {
   defaults = {
     preview = {
