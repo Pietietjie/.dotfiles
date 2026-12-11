@@ -19,6 +19,7 @@ in {
 
   users.users.${username} = {
     homeMode = "710";
+    extraGroups = [ "claude" ];
   };
 
   systemd.tmpfiles.rules = [
