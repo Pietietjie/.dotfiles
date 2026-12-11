@@ -13,6 +13,17 @@
   "model": "opus[1m]",
   "tui": "default",
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"AskUserQuestion is disabled here. Invoke the ask-me skill and ask the questions in the chat as numbered markdown, each with a recommended answer, then stop and wait for the reply.\"}}'"
+          }
+        ]
+      }
+    ],
     "Notification": [
       {
         "matcher": "",
