@@ -66,9 +66,6 @@ Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Pietietjie/.dotfiles/m
 
 | Tool | Description |
 |---|---|
-| [zoxide](https://github.com/ajeetdsouza/zoxide) | A smarter `cd` |
-| [eza](https://github.com/eza-community/eza) | Improved `ls` |
-| [bat](https://github.com/sharkdp/bat) | Improved `cat` with syntax highlighting |
 | [mmv-go](https://github.com/itchyny/mmv) | Bulk renaming |
 | [stylix](https://nix-community.github.io/stylix/) | System level styling for nix|
 
