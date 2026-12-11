@@ -4,7 +4,7 @@ export EDITOR="nvim"
 
 ZSH_THEME=""
 HYPHEN_INSENSITIVE="true"
-zstyle ':omz:update' mode reminder  # just remind me to update when it's time
+zstyle ":omz:update" mode reminder  # just remind me to update when it's time
 ENABLE_CORRECTION="true"
 COMPLETION_WAITING_DOTS="true"
 HIST_STAMPS="mm/dd/yyyy"
@@ -38,7 +38,7 @@ if command -v any-nix-shell &> /dev/null; then
     any-nix-shell zsh --info-right | source /dev/stdin
 fi
 
-export FZF_DEFAULT_OPTS='
+export FZF_DEFAULT_OPTS="
 --border=rounded
 --padding=0,1
 --margin=4,10
@@ -46,7 +46,7 @@ export FZF_DEFAULT_OPTS='
 --color=fg:-1,bg:-1,hl:#c678dd,fg+:#ffffff,bg+:#4b5263,hl+:#d858fe
 --color=info:#98c379,prompt:#61afef,pointer:#be5046,marker:#e5c07b,spinner:#61afef,header:#61afef,gutter:-1,border:#1f2335
 --bind=j:down,q:abort,k:up,v:toggle+down,ctrl-a:toggle-all
-'
+"
 
 # zsh history ignore
 function zshaddhistory() {
@@ -62,7 +62,7 @@ function zshaddhistory() {
 # Functions
 dexe() {
   local container_id
-  container_id=$(docker container ls | sed 1d | fzf | awk '{print $1}')
+  container_id=$(docker container ls | sed 1d | fzf | awk "{print $1}")
 
   if [ -z "$container_id" ]; then
     echo "No container selected or found."
@@ -83,6 +83,8 @@ sailartisan() {
         php artisan "$@";
     fi
 }
+eval "$(zoxide init zsh)"
+alias cd="z"
 alias artisan="php artisan"
 alias a="artisan"
 alias aa="sailartisan"
@@ -114,19 +116,19 @@ alias ....="cd ../../.."
 alias .....="cd ../../../.."
 alias -- -="cd -"
 alias home="cd ~"
-alias vimdiff='nvim -d'
+alias vimdiff="nvim -d"
 alias so="omz reload"
 alias doc="docker"
 alias dc="docker-compose"
-alias tm='tmux'
-alias nv='nvim'
-alias cl='clear'
+alias tm="tmux"
+alias nv="nvim"
+alias cl="clear"
 alias change="sudo update-alternatives --config"
 alias fzcp="cp \$(fzf)"
 alias fzmv="mv \$(fzf)"
 if command -v claude &> /dev/null && [ "$USER" != "claude" ]; then
     function claude() {
-        sudo -iu claude zsh -c "cd \"${(q)PWD}\" && claude ${(q)@}"
+        sudo -iu claude zsh -c "cd \"${(q)PWD}\" && { mkdir -p .claude/.cc-writes && chmod 0777 .claude/.cc-writes; } 2>/dev/null; claude ${(q)@}"
     }
 fi
 
