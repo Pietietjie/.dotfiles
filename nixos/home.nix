@@ -121,6 +121,10 @@ in {
         source = config.lib.file.mkOutOfStoreSymlink "${dotfilesPath}/zsh/scrp";
     };
 
+    home.file.".local/bin/towebp" = {
+        source = config.lib.file.mkOutOfStoreSymlink "${dotfilesPath}/zsh/towebp";
+    };
+
     # Copy tmux-sessions.example.json to ~/tmux-sessions.json if it doesn't exist or is empty
     home.activation.copyTmuxSessions = config.lib.dag.entryAfter ["writeBoundary"] ''
         if [ ! -s "${homeDirectory}/tmux-sessions.json" ]; then

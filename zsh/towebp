@@ -1,0 +1,74 @@
+#!/usr/bin/env zsh
+
+set -euo pipefail
+
+if [ $# -eq 0 ]; then
+    echo "usage: ${0:t} <file>..." >&2
+    exit 1
+fi
+
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "$(tput colors 2>/dev/null || echo 0)" -ge 8 ]; then
+    green=$'\e[32m'
+    red=$'\e[31m'
+    reset=$'\e[0m'
+else
+    green=""
+    red=""
+    reset=""
+fi
+
+human() {
+    if command -v numfmt &> /dev/null; then
+        numfmt --to=iec --suffix=B --format="%.1f" "$1"
+    else
+        echo "${1}B"
+    fi
+}
+
+report() {
+    local kept="$1" kept_size="$2" killed="$3" killed_size="$4"
+    local diff=$(( killed_size - kept_size ))
+    local percent=0
+    [ "$killed_size" -gt 0 ] && percent=$(( diff * 100 / killed_size ))
+    printf '%skept %s %s%s · %sdeleted %s %s%s · saved %s (%s%%)\n' \
+        "$green" "$kept" "$(human $kept_size)" "$reset" \
+        "$red" "$killed" "$(human $killed_size)" "$reset" \
+        "$(human $diff)" "$percent"
+}
+
+magick="$(nix-build '<nixpkgs>' -A imagemagick --no-out-link)/bin/magick"
+failed=0
+
+for original in "$@"; do
+    webp="${original:r}.webp"
+
+    if [ "$webp" = "$original" ]; then
+        echo "skipped $original: already webp" >&2
+        continue
+    fi
+
+    if [ ! -f "$original" ]; then
+        echo "skipped $original: not a file" >&2
+        failed=1
+        continue
+    fi
+
+    if ! "$magick" "$original" "$webp"; then
+        echo "failed $original: conversion error" >&2
+        failed=1
+        continue
+    fi
+
+    original_size="$(stat -c %s "$original")"
+    webp_size="$(stat -c %s "$webp")"
+
+    if [ "$original_size" -le "$webp_size" ]; then
+        rm -f "$webp"
+        report "$original" "$original_size" "$webp" "$webp_size"
+    else
+        rm -f "$original"
+        report "$webp" "$webp_size" "$original" "$original_size"
+    fi
+done
+
+exit $failed
