@@ -30,7 +30,7 @@ Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Pietietjie/.dotfiles/m
 - [ ] Move `scrp` to its own [CLI tool](https://github.com/charmbracelet/bubbletea) project that also manages the install & uninstall of the environment like a mini-me
 
 **Neovim**
-- [ ] fix random new lines when pasting
+- [ ] fix random new lines when pasting (seems to no longer be an issue)
 - [ ] fix tailwind sort
 - [ ] fix blade formatting & other LSP stuff
 - [ ] Fix emojis breaking spacing on Windows (caused by LSP, snippets, Tokyo night theme, & `termguicolors`)
@@ -44,6 +44,7 @@ Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Pietietjie/.dotfiles/m
 - [ ] change the screen saver
 - [ ] make that the fuzzy finder for launching apps is either a shortcut on the bar or a 
 - [ ] make that some tools are only installed for the main user 
+- [ ] look at other color themes for some other spice e.g. [blade runner](https://www.reddit.com/r/unixporn/comments/1ybukkp/oc_blade_runner_neovim_color_scheme_selective/)
 
 **Windows**
 - [ ] Customizing
