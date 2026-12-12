@@ -189,6 +189,10 @@ window-rule {
     match app-id="Rare"
     open-on-workspace "gaming"
 }
+window-rule {
+    match app-id="org.qbittorrent.qBittorrent"
+    open-on-workspace "productivity"
+}
 
 binds {
     // programs

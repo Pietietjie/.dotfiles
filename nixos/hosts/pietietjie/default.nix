@@ -20,6 +20,7 @@
       input
       regreet
       blender
+      torrent
       lanzaboote
       documents
       games
