@@ -1,4 +1,10 @@
 { pkgs, ... }: {
+  environment.systemPackages = with pkgs; [
+    rare
+    wineWow64Packages.stagingFull
+    winetricks
+  ];
+
   programs = {
     steam = {
       enable = true;

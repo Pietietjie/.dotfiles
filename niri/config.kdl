@@ -78,6 +78,7 @@ layer-rule {
   place-within-backdrop true
 }
 // See: https://yalter.github.io/niri/Configuration:-Window-Rules
+// Run: `niri message windows to see what is currently running to add to the windows rules
 
 window-rule {
     draw-border-with-background false
@@ -183,6 +184,10 @@ window-rule {
 window-rule {
     match app-id="anki"
     open-on-workspace "productivity"
+}
+window-rule {
+    match app-id="Rare"
+    open-on-workspace "gaming"
 }
 
 binds {
