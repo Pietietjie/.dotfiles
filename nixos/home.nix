@@ -116,6 +116,10 @@ in {
         force = true;
     };
 
+    xdg.configFile."nixpkgs/config.nix".text = ''
+        { allowUnfree = true; }
+    '';
+
     # User bin scripts
     home.file.".local/bin/scrp" = {
         source = config.lib.file.mkOutOfStoreSymlink "${dotfilesPath}/zsh/scrp";
