@@ -215,6 +215,7 @@ binds {
     XF86MonBrightnessUp allow-when-locked=true { spawn "noctalia-shell" "ipc" "call" "brightness" "increase"; }
     XF86MonBrightnessDown allow-when-locked=true { spawn "noctalia-shell" "ipc" "call" "brightness" "decrease"; }
     // window/work space
+    Mod+Ctrl+Shift+F { toggle-window-floating; }
     Mod+Q hotkey-overlay-title="Kill window" repeat=false { close-window; }
     Mod+O repeat=false { toggle-overview; }
     Mod+Left  { focus-column-left-or-last; }
