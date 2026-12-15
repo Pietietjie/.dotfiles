@@ -2291,6 +2291,8 @@ tailwind_tsutil.get_query_matches = function(buf)
     return {}
   end
 
+  parser:parse(true)
+
   local matches = {}
   parser:for_each_tree(function(tree, lang_tree)
     local query = tailwind_tsutil.get_query(lang_tree:lang(), 'tailwind')
