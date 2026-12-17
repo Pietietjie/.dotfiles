@@ -2590,6 +2590,10 @@ local lspconfigOnAttach = function(_, bufnr)
   end, { desc = 'Format current buffer with LSP' })
 end
 
+vim.api.nvim_create_user_command('LspLog', function()
+  vim.cmd('tabnew ' .. vim.lsp.log.get_filename())
+end, {})
+
 for server_name, server_settings in pairs(servers) do
   vim.lsp.config(server_name, {
     capabilities = capabilities,
