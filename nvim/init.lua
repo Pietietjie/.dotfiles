@@ -220,21 +220,21 @@ require('lazy').setup({
         surrounds = {
           ["h"] = {
             add = function()
-                return heredoc_delims()
+              return heredoc_delims()
             end,
             find = function()
-                return heredoc_capture("@heredoc.outer")
+              return heredoc_capture("@heredoc.outer")
             end,
             delete = function()
-                return heredoc_delim_selections(false)
+              return heredoc_delim_selections(false)
             end,
             change = {
-                target = function()
-                    return heredoc_delim_selections(true)
-                end,
-                replacement = function()
-                    return heredoc_delims()
-                end,
+              target = function()
+                return heredoc_delim_selections(true)
+              end,
+              replacement = function()
+                return heredoc_delims()
+              end,
             },
             label = "heredoc",
           },
@@ -488,7 +488,7 @@ require('lazy').setup({
             cond = function()
               return package.loaded['dap'] ~= nil and require('dap').session() ~= nil
             end,
-            color = { bg = '#E0AF68', fg = '#1b1d2b'  },
+            color = { bg = '#E0AF68', fg = '#1b1d2b' },
           },
           'branch',
           'diff',
@@ -1103,10 +1103,10 @@ require('lazy').setup({
           pathMappings = function()
             local cwd = vim.fn.getcwd()
             if vim.fn.isdirectory(cwd .. '/src') == 1 then
-              l.error({ ['/srv'] = cwd .. '/src' } )
+              l.error({ ['/srv'] = cwd .. '/src' })
               return { ['/srv'] = cwd .. '/src' }
             end
-            l.error({ ['/srv'] = cwd } )
+            l.error({ ['/srv'] = cwd })
             return { ['/srv'] = cwd }
           end,
         },
@@ -1129,17 +1129,17 @@ require('lazy').setup({
             position = 'left',
             size = 40,
             elements = {
-              { id = 'scopes', size = 0.4 },
+              { id = 'scopes',      size = 0.4 },
               { id = 'breakpoints', size = 0.2 },
-              { id = 'stacks', size = 0.25 },
-              { id = 'watches', size = 0.15 },
+              { id = 'stacks',      size = 0.25 },
+              { id = 'watches',     size = 0.15 },
             },
           },
           {
             position = 'top',
             size = 5,
             elements = {
-              { id = 'repl', size = 0.5 },
+              { id = 'repl',    size = 0.5 },
               { id = 'console', size = 0.5 },
             },
           },
@@ -1312,7 +1312,6 @@ require('lazy').setup({
       vim.fn.sign_define('DapBreakpointRejected', { text = '○', texthl = 'DiagnosticHint' })
       vim.fn.sign_define('DapLogPoint', { text = '◆', texthl = 'DiagnosticInfo' })
       vim.fn.sign_define('DapStopped', { text = '▶', texthl = 'DiagnosticOk', linehl = 'Visual' })
-
     end,
   },
 }, {})
