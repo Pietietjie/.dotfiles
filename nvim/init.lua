@@ -792,34 +792,34 @@ require('lazy').setup({
       end
 
       local function rgb_parser(match)
-        local r, g, b = match:match('(%d+)%s*,%s*(%d+)%s*,%s*(%d+)')
-        if r then
+        local red, green, blue = match:match('(%d+)%s*,%s*(%d+)%s*,%s*(%d+)')
+        if red then
           return string.format('#%02x%02x%02x',
-            colors.clamp(tonumber(r), 0, 255), colors.clamp(tonumber(g), 0, 255), colors.clamp(tonumber(b), 0, 255))
+            colors.clamp(tonumber(red), 0, 255), colors.clamp(tonumber(green), 0, 255), colors.clamp(tonumber(blue), 0, 255))
         end
       end
 
       local function hsl_parser(match)
-        local h, s, lv = match:match('(%d+)%s*,%s*(%d+)%%%s*,%s*(%d+)%%')
-        if h then return colors.hsl_to_hex(tonumber(h), tonumber(s), tonumber(lv)) end
+        local hue, saturation, lightness = match:match('(%d+)%s*,%s*(%d+)%%%s*,%s*(%d+)%%')
+        if hue then return colors.hsl_to_hex(tonumber(hue), tonumber(saturation), tonumber(lightness)) end
       end
 
       local function oklch_parser(match)
-        local l, l_pct, c, h = match:match('([%d%.]+)(%%?)%s+([%d%.]+)%s+([%d%.]+)')
-        if l then
-          local lv = tonumber(l)
-          if l_pct == '%' then lv = lv / 100 end
-          return colors.oklch_to_hex(lv, tonumber(c), tonumber(h))
+        local lightness, lightness_percentage, chroma, hue = match:match('([%d%.]+)(%%?)%s+([%d%.]+)%s+([%d%.]+)')
+        if lightness then
+          local lv = tonumber(lightness)
+          if lightness_percentage == '%' then lv = lv / 100 end
+          return colors.oklch_to_hex(lv, tonumber(chroma), tonumber(hue))
         end
       end
 
       local function vec3_parser(match)
-        local r, g, b = match:match('([%d%.]+)%s*,%s*([%d%.]+)%s*,%s*([%d%.]+)')
-        if r then
+        local red, green, blue = match:match('([%d%.]+)%s*,%s*([%d%.]+)%s*,%s*([%d%.]+)')
+        if red then
           return string.format('#%02x%02x%02x',
-            colors.clamp(math.floor(tonumber(r) * 255 + 0.5), 0, 255),
-            colors.clamp(math.floor(tonumber(g) * 255 + 0.5), 0, 255),
-            colors.clamp(math.floor(tonumber(b) * 255 + 0.5), 0, 255))
+            colors.clamp(math.floor(tonumber(red) * 255 + 0.5), 0, 255),
+            colors.clamp(math.floor(tonumber(green) * 255 + 0.5), 0, 255),
+            colors.clamp(math.floor(tonumber(blue) * 255 + 0.5), 0, 255))
         end
       end
 
@@ -850,17 +850,17 @@ require('lazy').setup({
             if line then
               local raw_text = line:sub(range.start.character + 1, range['end'].character)
               -- Expand from the LSP range to the full class token (word chars + hyphens)
-              local s = range.start.character + 1
-              local e = range['end'].character
-              while s > 1 and line:sub(s - 1, s - 1):match('[%w-]') do s = s - 1 end
-              while e < #line and line:sub(e + 1, e + 1):match('[%w-]') do e = e + 1 end
-              local class_name = line:sub(s, e)
+              local startRange = range.start.character + 1
+              local endRange = range['end'].character
+              while startRange > 1 and line:sub(startRange - 1, startRange - 1):match('[%w-]') do startRange = startRange - 1 end
+              while endRange < #line and line:sub(endRange + 1, endRange + 1):match('[%w-]') do endRange = endRange + 1 end
+              local class_name = line:sub(startRange, endRange)
               if class_name and #class_name > 0 then
-                local c = item.color
+                local color = item.color
                 local hex = string.format('#%02x%02x%02x',
-                  math.floor(c.red * 255 + 0.5),
-                  math.floor(c.green * 255 + 0.5),
-                  math.floor(c.blue * 255 + 0.5))
+                  math.floor(color.red * 255 + 0.5),
+                  math.floor(color.green * 255 + 0.5),
+                  math.floor(color.blue * 255 + 0.5))
                 local key = class_name:lower()
                 colors.tailwind[key] = hex
                 -- Also store the stripped color part (e.g. bg-base-100 → base-100)
@@ -898,8 +898,8 @@ require('lazy').setup({
             pattern = '()#%x%x%x()%f[^%x]',
             group = function(_, match)
               if #match ~= 4 then return end
-              local r, g, b = match:sub(2, 2), match:sub(3, 3), match:sub(4, 4)
-              local hex = '#' .. r .. r .. g .. g .. b .. b
+              local red, green, blue = match:sub(2, 2), match:sub(3, 3), match:sub(4, 4)
+              local hex = '#' .. red .. red .. green .. green .. blue .. blue
               return hex_to_hl(hex)
             end,
           },
@@ -2120,10 +2120,10 @@ telescope_menu_bind_n_and_v_mode(
   function(defaultText)
     local current_buf = vim.api.nvim_get_current_buf()
     local bufnrs = vim.tbl_filter(function(b) return vim.fn.buflisted(b) == 1 end, vim.api.nvim_list_bufs())
-    local n = 0
-    for i, b in ipairs(bufnrs) do
-      if b == current_buf then
-        n = i - 1; break
+    local bufferOffset = 0
+    for index, buffer in ipairs(bufnrs) do
+      if buffer == current_buf then
+        bufferOffset = index - 1; break
       end
     end
     require('telescope.builtin').buffers({
@@ -2131,9 +2131,9 @@ telescope_menu_bind_n_and_v_mode(
       show_all_buffers = true,
       initial_mode = "normal",
       attach_mappings = function()
-        if n > 0 then
+        if bufferOffset > 0 then
           vim.schedule(function()
-            vim.api.nvim_feedkeys(n .. 'k', 't', false)
+            vim.api.nvim_feedkeys(bufferOffset .. 'k', 't', false)
           end)
         end
         return true
@@ -2512,8 +2512,8 @@ local function url_under_cursor()
   local col = vim.fn.col('.')
   local line = vim.fn.getline('.')
   for url in line:gmatch('https?://[%w_.~!*:@&=+$/?#%%-%%]+') do
-    local s, e = line:find(url, 1, true)
-    if s and col >= s and col <= e then
+    local startRange, endRange = line:find(url, 1, true)
+    if startRange and col >= startRange and col <= endRange then
       return url
     end
   end
