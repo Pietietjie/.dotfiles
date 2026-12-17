@@ -67,7 +67,10 @@
         "/home/weasel/.dotfiles",
         "~/proj",
         "~/.dotfiles",
-        "~/Notes"
+        "~/Notes",
+        "~/.docker",
+        "/var/run/docker.sock",
+        "/run/docker.sock"
       ]
     }
   },
