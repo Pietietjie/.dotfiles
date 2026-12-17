@@ -11,6 +11,9 @@ local log_levels = {
 
 -- Default log level, change this to control what gets logged
 local current_log_level = log_levels.INFO
+if vim.env.NVIM_DEBUG == "1" then
+  current_log_level = log_levels.DEBUG
+end
 
 -- Helper to pretty-print tables
 local function dump_table(obj)

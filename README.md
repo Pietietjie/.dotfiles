@@ -23,6 +23,7 @@ Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Pietietjie/.dotfiles/m
 | Problem | Fix |
 |---|---|
 | nvim says "no parser for 'markdown' language" | `:TSInstall markdown markdown_inline` |
+| some nvim issue with my config & I want to see more logs | `NVIM_DEBUG=1 nvim` |
 
 ## 📋 TODO
 
