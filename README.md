@@ -38,6 +38,7 @@ Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Pietietjie/.dotfiles/m
 - [ ] Copy code with highlighting (like VS Code does for Word)
 - [ ] Make that telescope buffers do not filter out buffers of pages that would be filtered by the normal file filters
 - [ ] look into [codebook](https://github.com/blopker/codebook)
+- [ ] look at [frecency](https://github.com/nvim-telescope/telescope-frecency.nvim)
 
 **NixOS**
 - [ ] Customize regreet or whatever it is called
