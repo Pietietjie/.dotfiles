@@ -11,8 +11,8 @@ env.db = sqlite({
   }
 })
 local env_tbl = env.db.env
-local cmdMap = function(key, fnc)
-  vim.api.nvim_create_user_command(key, fnc, { nargs = "+" })
+local cmdMap = function(key, fnc, nargs)
+  vim.api.nvim_create_user_command(key, fnc, { nargs = nargs or "+" })
 end
 
 env.lsp = {
@@ -162,7 +162,21 @@ env.setup = function(opts)
   cmdMap('LspDisable', getEnvMutatorFunc("false", env.lsp))
   cmdMap('EnvLspEnable', getEnvMutatorFunc("true", env.lsp))
   cmdMap('EnvLspDisable', getEnvMutatorFunc("false", env.lsp))
-  vim.api.nvim_create_user_command("EnvSet", getEnvMutatorFunc(), { nargs = "+" })
+  cmdMap('EnvSet', getEnvMutatorFunc(), "+")
+  cmdMap('EnvShowCurrentValues', function()
+    local mappedTblValues = {}
+    for _, enumGroup in pairs(env.enums) do
+      for _, enum in pairs(enumGroup) do
+        mappedTblValues[enum.path] = enum.defaultValue
+      end
+    end
+
+    local tblValues = env_tbl:get({ select = { "path", "value" } })
+    for _, tblValue in ipairs(tblValues) do
+      mappedTblValues[tblValue.path] = tblValue.value
+    end
+    l.info(mappedTblValues)
+  end, 0)
 
   return env
 end
