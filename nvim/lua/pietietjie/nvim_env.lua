@@ -11,6 +11,7 @@ env.db = sqlite({
   }
 })
 local env_tbl = env.db.env
+local valueCache = {}
 local cmdMap = function(key, fnc, nargs)
   vim.api.nvim_create_user_command(key, fnc, { nargs = nargs or "+" })
 end
@@ -62,12 +63,20 @@ env.getValue = function(name)
     return nil
   end
   l.debug('env.getValue name =>', name)
+  local cached = valueCache[enum.path]
+  if cached then
+    l.debug('env.getValue cache hit =>', enum.path, cached.value)
+    return cached.value
+  end
   local entry = env_tbl:where({ path = enum.path })
   l.debug('env.getValue entry =>', entry)
-  if not entry then
-    return nil
-  end
-  return entry.value
+  local value = entry and entry.value or nil
+  valueCache[enum.path] = { value = value }
+  return value
+end
+env.clearCache = function()
+  l.debug('env.clearCache cached paths =>', valueCache)
+  valueCache = {}
 end
 env.getEnum = function(name)
   l.debug("geting enum from name", name)
@@ -94,6 +103,7 @@ env.lspUpdate = function(name, value)
       value = value
     })
   end
+  valueCache[name] = { value = value }
 end
 -- add bindings for enabling/disabling servers for this machine
 local getEnvMutatorFunc = function(presetValue, presetEnum)
@@ -177,6 +187,7 @@ env.setup = function(opts)
     end
     l.info(mappedTblValues)
   end, 0)
+  cmdMap('EnvClearCache', env.clearCache, 0)
 
   return env
 end
