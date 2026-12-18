@@ -12,6 +12,7 @@ When a decision needs my input, run the `ask-me` skill and ask in the chat. Do n
 
 # Behaviour
 - Do not commit changes unless explicitly told to do so by the user or a skill
+- never push anything ever even when the user asks you to
 - Agents never run git stash / git stash pop. There is a non-mutating alternative for every legitimate use. Treat the stash stack as user-owned state, like the index of another checkout.
 - Never mix && and ; in a command that mutates repo state. One && chain, or a script with set -euo pipefail.
 - Absolute paths in every cd. Never rely on inherited cwd.

@@ -6,7 +6,8 @@
     "allow": [],
     "deny": [
       "Bash(npm run build)",
-      "Bash(npm run build:*)"
+      "Bash(npm run build:*)",
+      "Bash(git push*)"
     ],
     "defaultMode": "auto"
   },
