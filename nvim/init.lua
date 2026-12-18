@@ -994,8 +994,42 @@ require('lazy').setup({
             col = "50%",
           },
         },
+        fullscreen = {
+          view = "popup",
+          border = { style = "none" },
+          position = "50%",
+          size = { width = "90%", height = "90%" },
+        },
+      },
+      routes = {
+        { filter = { event = "msg_history_show" }, opts = { skip = true } },
+      },
+      commands = {
+        history = {
+          view = "fullscreen",
+          filter = {
+            any = {
+              { event = "notify" },
+              { event = "lsp",    kind = "message" },
+              {
+                event = "msg_show",
+                ["not"] = { kind = { "confirm", "confirm_sub", "number_prompt", "search_count", "return_prompt" } },
+              },
+            },
+          },
+        },
+        all = { view = "fullscreen" },
       },
     },
+    init = function()
+      vim.api.nvim_create_autocmd("CmdlineLeave", {
+        callback = function()
+          if vim.fn.getcmdtype() == ":" and vim.fn.getcmdline():match("^%s*mes%a*%s*$") then
+            vim.schedule(function() vim.cmd("Noice history") end)
+          end
+        end,
+      })
+    end,
     keys = {
       { "<S-Enter>",   function() require("noice").redirect(vim.fn.getcmdline()) end,                 mode = "c",                 desc = "Redirect Cmdline" },
       { "[_Search]nl", function() require("noice").cmd("last") end,                                   desc = "Noice Last Message" },
