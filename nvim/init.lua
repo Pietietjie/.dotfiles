@@ -1316,7 +1316,7 @@ require('lazy').setup({
   },
 }, {})
 
-local e = require('pietietjie.nvim_env')
+local e = require('pietietjie.nvim_env').setup({ logger = l })
 
 -- ----------------------------------------------------
 -- colorscheme
@@ -2477,25 +2477,7 @@ local servers = {
   ["emmet_language_server"] = {},
 }
 
--- add bindings for enabling/disabling servers for this machine
-local setLspEnvValue = function (value)
-  return function(otps)
-    l.debug("setLspEnvValue options", otps)
-    if not otps.fargs[1] then
-      l.error("Need an LSP env option to enable see table for valid options", e.lsp)
-    end
-    for _, userSelectedLsp in ipairs(otps.fargs) do
-      if e.lsp[userSelectedLsp:upper()] then
-        e.lspUpdate(e.lsp[userSelectedLsp:upper()], value)
-      else
-        l.error(userSelectedLsp .. " is and invalid lsp option see table for valid options", e.lsp)
-      end
-    end
-  end
-end
-vim.api.nvim_create_user_command('LspEnable', setLspEnvValue("true"), {nargs = "+"})
-vim.api.nvim_create_user_command('LspDisable', setLspEnvValue("false"), {nargs = "+"})
-if e.lspEnabled(e.lsp.PHP) then
+if e.enabled("PHP") then
   servers["twiggy_language_server"] = {
     twiggy = {
       framework = "ignore",
@@ -2523,12 +2505,12 @@ if e.lspEnabled(e.lsp.PHP) then
     },
   }
 end
-if e.lspEnabled(e.lsp.GO) then
-  servers.gopls = {}
-end
-if e.lspEnabled(e.lsp.SQL) then
-  servers.sqls = {}
-end
+-- if e.enabled("GO") then
+--   servers.gopls = {}
+-- end
+-- if e.enabled("SQL") then
+--   servers.sqls = {}
+-- end
 
 mason_lspconfig.setup {
   ensure_installed = vim.tbl_filter(function(server) return server ~= 'lua_ls' end, vim.tbl_keys(servers)),

@@ -1,7 +1,7 @@
 -- lua/utils/logger.lua
 local M = {}
 
-local log_levels = {
+M.levels = {
   TRACE = 0,
   DEBUG = 1,
   INFO = 2,
@@ -9,11 +9,10 @@ local log_levels = {
   ERROR = 4,
 }
 
--- Default log level, change this to control what gets logged
-local current_log_level = log_levels.INFO
-if vim.env.NVIM_DEBUG == "1" then
-  current_log_level = log_levels.DEBUG
-end
+local log_levels = M.levels
+
+-- Default log level, overridden by nvim_env.setup() once the db is reachable
+local current_log_level = 1
 
 -- Helper to pretty-print tables
 local function dump_table(obj)
@@ -73,11 +72,14 @@ end
 
 --- Sets the global log level.
 -- @param level string The log level (e.g., "INFO", "DEBUG", "TRACE", "WARN", "ERROR")
-function M.set_log_level(level)
+-- @param silent boolean Suppress the confirmation message
+function M.set_log_level(level, silent)
   local upper_level = string.upper(level)
   if log_levels[upper_level] then
     current_log_level = log_levels[upper_level]
-    _log("INFO", "Log level set to:", upper_level)
+    if not silent then
+      _log("INFO", "Log level set to:", upper_level)
+    end
   else
     _log("WARN", "Invalid log level provided:", level)
   end

@@ -40,6 +40,7 @@ in
 
   users.groups.docker = { };
   users.users.${username}.extraGroups = [ "docker" ];
+  users.users.claude.extraGroups = [ "docker" ];
 
   systemd.services.docker-desktop-proxy = {
     description = "Docker Desktop WSL integration proxy";
