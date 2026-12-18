@@ -130,6 +130,7 @@ if command -v claude &> /dev/null && [ "$USER" != "claude" ]; then
     function claude() {
         sudo -iu claude zsh -c "cd \"${(q)PWD}\" && { mkdir -p .claude/.cc-writes && chmod 0777 .claude/.cc-writes; } 2>/dev/null; claude ${(q)@}"
     }
+    alias cld="claude"
 fi
 
 # update_dot="g dotfiles pl"
